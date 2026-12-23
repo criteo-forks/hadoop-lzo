@@ -88,7 +88,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <hadoop.current.version>2.6.4</hadoop.current.version>
+    <hadoop.current.version>3.3.6</hadoop.current.version>
     <hadoop.old.version>1.0.4</hadoop.old.version>
   </properties>
 
@@ -139,10 +139,14 @@
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>2.5.1</version>
+        <version>3.13.0</version>
         <configuration>
-          <source>1.6</source>
-          <target>1.6</target>
+          <source>8</source>
+          <target>8</target>
+          <compilerArgs>
+            <arg>-h</arg>
+            <arg>${build.native}/src/com/hadoop/compression/lzo</arg>
+          </compilerArgs>
           <showDeprecation>true</showDeprecation>
           <showWarnings>true</showWarnings>
         </configuration>
@@ -302,22 +306,12 @@
             <configuration>
               <target name="build-native-non-win" if="non-windows" unless="native.uptodate" description="compiles native code">
                 <property name="make.cmd" value="make"/>
-                <property name="build.classes" refid="maven.compile.classpath"/>
                 <condition property="native.ldflags" value="" else="-Wl,--no-as-needed">
                   <os family="mac"/>
                 </condition>
 
                 <mkdir dir="${build.native}/lib"/>
                 <mkdir dir="${build.native.target}/lib"/>
-                <mkdir dir="${build.native}/src/com/hadoop/compression/lzo"/>
-
-                <javah classpath="${build.classes}"
-                    destdir="${build.native}/src/com/hadoop/compression/lzo"
-                    force="yes"
-                    verbose="yes">
-                  <class name="com.hadoop.compression.lzo.LzoCompressor" />
-                  <class name="com.hadoop.compression.lzo.LzoDecompressor" />
-                </javah>
 
                 <exec dir="${build.native}" executable="sh" failonerror="true">
                   <env key="OS_NAME" value="${os.name}"/>
@@ -353,19 +347,9 @@
             </goals>
             <configuration>
               <target name="build-native-win" unless="native.uptodate" if="windows" description="compiles native code">
-                <property name="build.classes" refid="maven.compile.classpath"/>
 
                 <mkdir dir="${build.native}/lib"/>
                 <mkdir dir="${build.native.target}/lib"/>
-                <mkdir dir="${build.native}/src/com/hadoop/compression/lzo"/>
-
-                <javah classpath="${build.classes}"
-                    destdir="${build.native}/src/com/hadoop/compression/lzo"
-                    force="yes"
-                    verbose="yes">
-                  <class name="com.hadoop.compression.lzo.LzoCompressor" />
-                  <class name="com.hadoop.compression.lzo.LzoDecompressor" />
-                </javah>
 
                 <exec dir="${build.native}" executable="msbuild" failonerror="true">
                   <arg value="${basedir}/src/main/native/gplcompression.sln" />
@@ -402,13 +386,6 @@
             <groupId>org.apache.ant</groupId>
             <artifactId>ant</artifactId>
             <version>1.10.9</version>
-          </dependency>
-          <dependency>
-            <groupId>com.sun</groupId>
-            <artifactId>tools</artifactId>
-            <version>1.6</version>
-            <scope>system</scope>
-            <systemPath>${java.home}/../lib/tools.jar</systemPath>
           </dependency>
         </dependencies>
       </plugin>

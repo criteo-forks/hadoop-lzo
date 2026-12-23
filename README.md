@@ -22,7 +22,7 @@ You can read more about Hadoop, LZO, and how we're using it at Twitter at [https
 
 To get started, see [https://code.google.com/p/hadoop-gpl-compression/wiki/FAQ](https://code.google.com/p/hadoop-gpl-compression/wiki/FAQ).  This project is built exactly the same way; please follow the answer to "How do I configure Hadoop to use these classes?" on that page, or follow the summarized version here.
 
-You need JDK 1.6 or higher to build hadoop-lzo (1.7 or higher on Mac OS).
+Use JDK 11 to build against Hadoop 3.3.6. The compiler generates JNI headers with `javac -h` and targets Java 8 bytecode.
 
 LZO 2.x is required, and most easily installed via the package manager on your system. If you choose to install manually for whatever reason (developer OSX machines is a common use-case) this is accomplished as follows:
 
